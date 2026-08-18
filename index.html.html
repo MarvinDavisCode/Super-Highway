@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Shamiri Hub — Clinical Referral Platform</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f7f5;--surface:#fff;--surface2:#f0ede8;
+  --border:rgba(0,0,0,0.09);--border-md:rgba(0,0,0,0.16);
+  --text:#1a1a18;--text2:#5a5a56;--text3:#99988f;
+  --blue:#185fa5;--blue-bg:#e6f1fb;--blue-mid:#378add;
+  --green:#3b6d11;--green-bg:#eaf3de;--green-mid:#639922;
+  --amber:#854f0b;--amber-bg:#faeeda;--amber-mid:#ef9f27;
+  --red:#a32d2d;--red-bg:#fcebeb;--red-mid:#e24b4a;
+  --purple:#534ab7;--purple-bg:#eeedfe;
+  --r:7px;--rl:11px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:var(--text);background:var(--bg);min-height:100vh}
+.app{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:0.5px solid var(--border-md);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{padding:16px 14px 12px;border-bottom:0.5px solid var(--border)}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:7px}
+.logo-name{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-0.01em}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.nav-sec{padding:10px 7px 3px}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;padding:0 7px 6px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:var(--r);font-size:12px;color:var(--text2);cursor:pointer;transition:all .1s;margin-bottom:2px;border:0.5px solid transparent}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--blue-bg);color:var(--blue);border-color:rgba(55,138,221,0.2);font-weight:500}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;background:var(--red-mid);color:#fff;padding:1px 6px;border-radius:99px;min-width:17px;text-align:center}
+
+/* ── MAIN ── */
+.main{flex:1;min-width:0;padding:24px 28px 60px}
+.screen{display:none}.screen.active{display:block}
+.pg-title{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px}
+.pg-sub{font-size:12px;color:var(--text2);margin-bottom:20px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:0.5px solid var(--border-md);border-radius:var(--rl);padding:15px 17px;margin-bottom:11px}
+.card-title{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:13px}
+
+/* ── FORM ── */
+.frow{margin-bottom:11px}
+.lbl{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:4px}
+input,select,textarea{font-family:inherit;font-size:12px;color:var(--text);background:var(--surface2);border:0.5px solid var(--border-md);border-radius:var(--r);padding:8px 10px;width:100%;outline:none;transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(55,138,221,0.1);background:var(--surface)}
+textarea{resize:vertical;line-height:1.55}
+
+/* ── BUTTONS ── */
+button{font-family:inherit;font-size:12px;cursor:pointer;border-radius:var(--r);padding:8px 15px;border:0.5px solid var(--border-md);background:var(--surface);color:var(--text);font-weight:500;transition:all .1s;white-space:nowrap}
+button:hover{background:var(--surface2)}
+button:active{transform:scale(0.98)}
+.btn-primary{background:var(--blue-bg);color:var(--blue);border-color:rgba(55,138,221,0.22)}
+.btn-primary:hover{background:#d0e5f8}
+.btn-green{background:var(--green-bg);color:var(--green);border-color:rgba(99,153,34,0.22)}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border-color:rgba(239,159,39,0.22)}
+.btn-red{background:var(--red-bg);color:var(--red);border-color:rgba(226,75,74,0.22)}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 9px;border-radius:99px}
+.b-new{background:var(--blue-bg);color:var(--blue)}
+.b-active{background:var(--amber-bg);color:var(--amber)}
+.b-referred{background:var(--purple-bg);color:var(--purple)}
+.b-complete{background:var(--green-bg);color:var(--green)}
+.b-terminated{background:var(--red-bg);color:var(--red)}
+.b-level{display:inline-flex;font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--surface2);color:var(--text2);border:0.5px solid var(--border-md);white-space:nowrap}
+
+/* ── METRICS ── */
+.metric{background:var(--surface2);border-radius:var(--r);border:0.5px solid var(--border);padding:13px 15px}
+.metric-val{font-size:26px;font-weight:600;letter-spacing:-0.03em;line-height:1}
+.metric-lbl{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* ── REF CARDS ── */
+.ref-card{background:var(--surface);border:0.5px solid var(--border-md);border-radius:var(--rl);padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:all .1s}
+.ref-card:hover{border-color:rgba(0,0,0,0.24);background:var(--surface2)}
+.ref-card.open{border-color:var(--blue-mid)}
+
+/* ── DETAIL ── */
+.sep{height:0.5px;background:var(--border);margin:13px 0}
+.doc-field{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:11px}
+.doc-field:last-child{border-bottom:none}
+.doc-key{color:var(--text3);min-width:135px}
+.doc-val{color:var(--text);font-weight:500;text-align:right;flex:1}
+
+/* ── TIMELINE ── */
+.tl{display:flex;gap:9px;margin-bottom:8px;align-items:flex-start}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+
+/* ── STEPS ── */
+.step-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:12px;color:var(--text2)}
+.step-num{width:21px;height:21px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ── FACILITY SELECT ── */
+.fac-opt{border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:all .1s}
+.fac-opt:hover{border-color:var(--border-md);background:var(--surface2)}
+.fac-opt.sel{border-color:var(--blue-mid);background:var(--blue-bg)}
+
+/* ── INLINE ACTIONS ── */
+.inline-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+
+/* ── CONFIRM ── */
+.confirm-icon{width:40px;height:40px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+
+/* ── INTEGRATIONS ── */
+.int-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px;border:0.5px solid var(--border-md);background:var(--surface);color:var(--text2);margin:2px}
+.int-pill.connected{background:var(--green-bg);color:var(--green);border-color:rgba(99,153,34,0.2)}
+.int-pill.pending{background:var(--amber-bg);color:var(--amber);border-color:rgba(239,159,39,0.2)}
+.int-dot{width:6px;height:6px;border-radius:50%}
+
+/* ── PORTAL SWITCHER ── */
+.portal-switch{margin-top:auto;padding:10px 8px;border-top:0.5px solid var(--border)}
+.psw-lbl{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;padding:0 3px 7px}
+.psw-btn{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r);font-size:12px;color:var(--text2);cursor:pointer;transition:all .1s;margin-bottom:2px}
+.psw-btn:hover{background:var(--surface2)}
+.psw-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ── SYSTEM BAR ── */
+.sys-bar{padding:10px 14px;border-top:0.5px solid var(--border);font-size:10px;color:var(--text3)}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--green-mid);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:18px;right:18px;padding:9px 15px;border-radius:var(--r);font-size:12px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999;border:0.5px solid transparent;max-width:280px}
+.toast.show{opacity:1}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:36px 0;color:var(--text3);font-size:12px}
+
+/* ── BAR ── */
+.bar-bg{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.bar-fill{height:4px;border-radius:2px;background:var(--blue-mid)}
+
+/* ── REFER PANEL ── */
+.refer-panel{margin-top:9px;background:var(--surface2);border-radius:var(--r);padding:11px;border:0.5px solid var(--border)}
+
+/* ── ADMIN TABLE ── */
+.adm-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.adm-table th{text-align:left;padding:8px 9px;color:var(--text3);font-weight:600;border-bottom:0.5px solid var(--border-md);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.adm-table td{padding:9px;border-bottom:0.5px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-table tbody tr:hover td{background:var(--surface2);cursor:pointer}
+
+/* ── MOBILE ── */
+@media(max-width:720px){.sidebar{display:none}.main{padding:16px 14px 60px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════ -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">🌱</div>
+    <div class="logo-name">Shamiri Hub</div>
+    <div class="logo-sub" id="sb-sub">Hub Coordinator</div>
+  </div>
+
+  <!-- Teacher nav -->
+  <div id="nav-teacher" style="display:none">
+    <div class="nav-sec">
+      <div class="nav-lbl">Clinical referrals</div>
+      <div class="nav-item active" onclick="goTo('t-new',this)">➕ New referral</div>
+      <div class="nav-item" onclick="goTo('t-history',this)">📋 My referrals</div>
+      <div class="nav-item" onclick="goTo('t-track',this)">📍 Track status</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Shamiri Hub</div>
+      <div class="nav-item" onclick="goTo('hub-schedule',this)">📅 Schedule</div>
+      <div class="nav-item" onclick="goTo('hub-fellows',this)">👤 Fellows</div>
+      <div class="nav-item" onclick="goTo('hub-schools',this)">🏫 Schools</div>
+    </div>
+  </div>
+
+  <!-- Facility nav -->
+  <div id="nav-facility" style="display:none">
+    <div class="nav-sec">
+      <div class="nav-lbl">Facility</div>
+      <div class="nav-item active" onclick="goTo('f-queue',this)">
+        📥 Referral queue <span class="nav-badge" id="sb-badge">0</span>
+      </div>
+      <div class="nav-item" onclick="goTo('f-active',this)">📂 Active cases</div>
+      <div class="nav-item" onclick="goTo('f-emr',this)">🗂️ Patient records</div>
+      <div class="nav-item" onclick="goTo('f-integrations',this)">🔗 Integrations</div>
+    </div>
+  </div>
+
+  <!-- Admin nav -->
+  <div id="nav-admin" style="display:none">
+    <div class="nav-sec">
+      <div class="nav-lbl">Organisation</div>
+      <div class="nav-item active" onclick="goTo('a-overview',this)">📊 Overview</div>
+      <div class="nav-item" onclick="goTo('a-all',this)">📋 All referrals</div>
+      <div class="nav-item" onclick="goTo('a-network',this)">🔗 Health network</div>
+      <div class="nav-item" onclick="goTo('a-reports',this)">📈 Reports</div>
+    </div>
+  </div>
+
+  <div class="portal-switch">
+    <div class="psw-lbl">Switch portal</div>
+    <div class="psw-btn" onclick="demoLogin('teacher')">
+      <div class="psw-dot" style="background:#378add"></div>Teacher / Coordinator
+    </div>
+    <div class="psw-btn" onclick="demoLogin('facility')">
+      <div class="psw-dot" style="background:#639922"></div>Health facility
+    </div>
+    <div class="psw-btn" onclick="demoLogin('admin')">
+      <div class="psw-dot" style="background:#534ab7"></div>Admin dashboard
+    </div>
+  </div>
+
+  <div class="sys-bar">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <div class="pulse-dot"></div>Systems connected
+    </div>
+    <div>eCHIS · KHIS2 · OpenMRS · KenyaEMR</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════ -->
+<div class="main" id="main-content">
+
+<!-- ══════════════════════════════
+     TEACHER — New Referral
+══════════════════════════════ -->
+<div id="s-t-new" class="screen active">
+
+  <!-- Form view -->
+  <div id="t-form-view">
+    <div class="pg-title">New clinical referral</div>
+    <div class="pg-sub">Refer a student to an appropriate health facility — data is transmitted automatically on submission</div>
+
+    <!-- Level indicator -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+      <span style="background:var(--blue-bg);border:0.5px solid rgba(55,138,221,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--blue)">School</span>
+      <span style="color:var(--text3);font-size:11px">→</span>
+      <span style="background:var(--amber-bg);border:0.5px solid rgba(239,159,39,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--amber)">eCHIS L1–2</span>
+      <span style="color:var(--text3);font-size:11px">→</span>
+      <span style="background:var(--surface2);border:0.5px solid var(--border);border-radius:99px;padding:3px 11px;font-size:11px;color:var(--text2)">Primary care L3</span>
+      <span style="color:var(--text3);font-size:11px">→</span>
+      <span style="background:var(--surface2);border:0.5px solid var(--border);border-radius:99px;padding:3px 11px;font-size:11px;color:var(--text2)">Hospital L4–5</span>
+      <span style="color:var(--text3);font-size:11px">→</span>
+      <span style="background:var(--surface2);border:0.5px solid var(--border);border-radius:99px;padding:3px 11px;font-size:11px;color:var(--text2)">National L6</span>
+    </div>
+
+    <!-- Section A -->
+    <div class="card">
+      <div class="card-title">Section A — Student &amp; school information</div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">First name *</div><input id="t-name" placeholder="e.g. Amina"/></div>
+        <div class="frow"><div class="lbl">Surname *</div><input id="t-surname" placeholder="e.g. Wanjiku"/></div>
+      </div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">Date of birth *</div><input id="t-dob" type="date"/></div>
+        <div class="frow"><div class="lbl">Sex *</div>
+          <select id="t-sex">
+            <option value="">Select</option>
+            <option>Female</option><option>Male</option><option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">School name *</div><input id="t-school" placeholder="e.g. Westlands Secondary School"/></div>
+        <div class="frow"><div class="lbl">Class / Form *</div><input id="t-class" placeholder="e.g. Form 3B"/></div>
+      </div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">County *</div>
+          <select id="t-county" onchange="matchFacility()">
+            <option value="">Select county</option>
+            <option>Nairobi</option><option>Kisumu</option><option>Mombasa</option><option>Nakuru</option>
+          </select>
+        </div>
+        <div class="frow"><div class="lbl">Sub-county</div><input id="t-subcounty" placeholder="e.g. Westlands"/></div>
+      </div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">Referring teacher *</div><input id="t-teacher" placeholder="Your full name"/></div>
+        <div class="frow"><div class="lbl">Teacher phone / email</div><input id="t-contact" placeholder="0700 000 000 or name@school.ke"/></div>
+      </div>
+      <div class="frow"><div class="lbl">Parent / guardian contact</div><input id="t-parent" placeholder="Name and phone number"/></div>
+    </div>
+
+    <!-- Section B -->
+    <div class="card">
+      <div class="card-title">Section B — Clinical concern &amp; reason for referral</div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">Category of concern *</div>
+          <select id="t-category" onchange="matchFacility()">
+            <option value="">Select category</option>
+            <option>Suicide risk / self-harm</option>
+            <option>Abuse (physical, sexual, emotional)</option>
+            <option>Substance use</option>
+            <option>Anxiety / depression</option>
+            <option>Trauma / PTSD</option>
+            <option>Eating disorder</option>
+            <option>Family crisis</option>
+          </select>
+        </div>
+        <div class="frow"><div class="lbl">Urgency *</div>
+          <select id="t-urgency">
+            <option value="">Select urgency</option>
+            <option>Critical — same day</option>
+            <option>High — within 48 hours</option>
+            <option>Medium — within 1 week</option>
+            <option>Low — routine referral</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow"><div class="lbl">Description of concern *</div>
+        <textarea id="t-desc" rows="4" placeholder="Describe what you observed — behaviours, statements, physical signs — that prompted this referral..."></textarea>
+      </div>
+      <div class="g2">
+        <div class="frow"><div class="lbl">Duration of observed symptoms</div>
+          <select id="t-duration">
+            <option value="">Select</option>
+            <option>First time noticed</option>
+            <option>Past few days</option>
+            <option>1–2 weeks</option>
+            <option>More than a month</option>
+            <option>Ongoing / chronic</option>
+          </select>
+        </div>
+        <div class="frow"><div class="lbl">Consent status *</div>
+          <select id="t-consent">
+            <option value="">Select</option>
+            <option>Yes — student and parent/guardian consent given</option>
+            <option>Yes — parent/guardian only (student is minor)</option>
+            <option>No — emergency safeguarding situation</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow"><div class="lbl">Previous support received at school</div>
+        <textarea id="t-prev" rows="2" placeholder="e.g. Spoke to school counsellor in February, referred parents last term..."></textarea>
+      </div>
+    </div>
+
+    <!-- Section C — Facility match -->
+    <div class="card" id="facility-match-card" style="display:none">
+      <div class="card-title">Section C — Matched facilities</div>
+      <div id="facility-list"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">
+        Select the facility to refer to — the student's full record will be shared automatically on submission
+      </div>
+    </div>
+
+    <div style="display:flex;gap:9px;margin-top:4px">
+      <button class="btn-primary" style="flex:1;padding:10px;font-size:13px" onclick="submitReferral()">Submit referral</button>
+      <button onclick="clearForm()">Clear form</button>
+    </div>
+  </div>
+
+  <!-- Confirmation view -->
+  <div id="t-confirm-view" style="display:none">
+    <div class="pg-title">Referral submitted</div>
+    <div class="pg-sub">The facility has received the student's full clinical record and referral documentation</div>
+
+    <div class="card" style="border-color:rgba(99,153,34,0.3)">
+      <div style="display:flex;gap:13px;align-items:flex-start">
+        <div class="confirm-icon">✅</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:4px" id="confirm-head"></div>
+          <div style="font-family:monospace;font-size:11px;color:var(--text2);margin-bottom:7px" id="confirm-ref-id"></div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6" id="confirm-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data transmitted to health facility</div>
+      <div class="doc-field"><span class="doc-key">Student demographics</span><span class="doc-val">✓ Transmitted</span></div>
+      <div class="doc-field"><span class="doc-key">Clinical concern &amp; history</span><span class="doc-val">✓ Transmitted</span></div>
+      <div class="doc-field"><span class="doc-key">School support history</span><span class="doc-val">✓ Transmitted</span></div>
+      <div class="doc-field"><span class="doc-key">Consent status</span><span class="doc-val">✓ Transmitted</span></div>
+      <div class="doc-field"><span class="doc-key">Routing level</span><span class="doc-val" id="confirm-level">—</span></div>
+      <div class="doc-field"><span class="doc-key">Systems synced</span><span class="doc-val" id="confirm-sync">—</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">What happens next</div>
+      <div class="step-row"><div class="step-num">1</div><span>The facility is notified and sees the student's full record immediately</span></div>
+      <div class="step-row"><div class="step-num">2</div><span>If Level 1–2, a CHW / eCHIS worker is alerted for community follow-up</span></div>
+      <div class="step-row"><div class="step-num">3</div><span>You will receive status updates when the case progresses</span></div>
+      <div class="step-row"><div class="step-num">4</div><span>Data is synced to KHIS2 and the facility EMR in real time</span></div>
+    </div>
+
+    <button class="btn-primary" onclick="newReferral()" style="padding:9px 22px">Submit another referral</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     TEACHER — History
+══════════════════════════════ -->
+<div id="s-t-history" class="screen">
+  <div class="pg-title">My referrals</div>
+  <div class="pg-sub">All referrals submitted from your school</div>
+  <div id="t-history-list"></div>
+</div>
+
+<!-- ══════════════════════════════
+     TEACHER — Track
+══════════════════════════════ -->
+<div id="s-t-track" class="screen">
+  <div class="pg-title">Track referral status</div>
+  <div class="pg-sub">Search by student name or referral ID</div>
+  <div style="margin-bottom:16px"><input id="track-search" placeholder="Search by name or REF-ID…" oninput="renderTrack()"/></div>
+  <div id="track-results"></div>
+</div>
+
+<!-- ══════════════════════════════
+     HUB PLACEHOLDERS
+══════════════════════════════ -->
+<div id="s-hub-schedule" class="screen">
+  <div class="pg-title">Schedule</div>
+  <div class="pg-sub">Session schedule — manage in the main Shamiri Hub view</div>
+  <div class="card"><div class="empty">The schedule is managed in the main hub. This view focuses on clinical referrals.</div></div>
+</div>
+<div id="s-hub-fellows" class="screen">
+  <div class="pg-title">Fellows</div>
+  <div class="pg-sub">Fellow management — managed in the main hub</div>
+  <div class="card"><div class="empty">Fellows are managed in the main Shamiri Hub portal.</div></div>
+</div>
+<div id="s-hub-schools" class="screen">
+  <div class="pg-title">Schools</div>
+  <div class="pg-sub">School management — managed in the main hub</div>
+  <div class="card"><div class="empty">Schools are managed in the main Shamiri Hub portal.</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     FACILITY — Queue
+══════════════════════════════ -->
+<div id="s-f-queue" class="screen">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+    <div>
+      <div class="pg-title" id="fac-pg-title">Referral queue</div>
+      <div class="pg-sub" id="fac-pg-sub" style="margin-bottom:0">New referrals awaiting review</div>
+    </div>
+    <select id="fac-selector" onchange="changeFacility()" style="width:auto;font-size:12px">
+      <option value="0">Nairobi Crisis Centre</option>
+      <option value="1">Nairobi Youth Counselling Hub</option>
+      <option value="2">Kisumu Family Support Centre</option>
+      <option value="3">Mombasa Teen Health Clinic</option>
+    </select>
+  </div>
+  <div class="g3" style="margin-bottom:18px">
+    <div class="metric"><div class="metric-val" id="fac-new">0</div><div class="metric-lbl">Awaiting review</div></div>
+    <div class="metric"><div class="metric-val" id="fac-active">0</div><div class="metric-lbl">Active cases</div></div>
+    <div class="metric"><div class="metric-val" id="fac-closed">0</div><div class="metric-lbl">Closed this month</div></div>
+  </div>
+  <div id="facility-referrals"></div>
+</div>
+
+<!-- FACILITY — Active -->
+<div id="s-f-active" class="screen">
+  <div class="pg-title">Active cases</div>
+  <div class="pg-sub">Cases accepted and currently in progress</div>
+  <div id="fac-active-list"></div>
+</div>
+
+<!-- FACILITY — EMR -->
+<div id="s-f-emr" class="screen">
+  <div class="pg-title">Patient records</div>
+  <div class="pg-sub">Full clinical records for students referred to this facility</div>
+  <div id="emr-list"></div>
+</div>
+
+<!-- FACILITY — Integrations -->
+<div id="s-f-integrations" class="screen">
+  <div class="pg-title">System integrations</div>
+  <div class="pg-sub">Connected digital health networks and EMR systems</div>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+    <span style="background:var(--blue-bg);border:0.5px solid rgba(55,138,221,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--blue)">School</span>
+    <span style="color:var(--text3);font-size:11px">→</span>
+    <span style="background:var(--green-bg);border:0.5px solid rgba(99,153,34,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--green)">eCHIS L1–2</span>
+    <span style="color:var(--text3);font-size:11px">→</span>
+    <span style="background:var(--green-bg);border:0.5px solid rgba(99,153,34,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--green)">Primary care L3</span>
+    <span style="color:var(--text3);font-size:11px">→</span>
+    <span style="background:var(--green-bg);border:0.5px solid rgba(99,153,34,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--green)">Hospital L4–5</span>
+    <span style="color:var(--text3);font-size:11px">→</span>
+    <span style="background:var(--green-bg);border:0.5px solid rgba(99,153,34,0.2);border-radius:99px;padding:3px 11px;font-size:11px;font-weight:600;color:var(--green)">National L6</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Connected systems</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">
+      <span class="int-pill connected"><div class="int-dot" style="background:var(--green-mid)"></div>eCHIS (Level 1–2)</span>
+      <span class="int-pill connected"><div class="int-dot" style="background:var(--green-mid)"></div>KHIS2</span>
+      <span class="int-pill connected"><div class="int-dot" style="background:var(--green-mid)"></div>OpenMRS EMR</span>
+      <span class="int-pill connected"><div class="int-dot" style="background:var(--green-mid)"></div>KenyaEMR</span>
+      <span class="int-pill connected"><div class="int-dot" style="background:var(--green-mid)"></div>DHIS2</span>
+      <span class="int-pill pending"><div class="int-dot" style="background:var(--amber-mid)"></div>Nemis (Schools)</span>
+      <span class="int-pill pending"><div class="int-dot" style="background:var(--amber-mid)"></div>Afyastat</span>
+      <span class="int-pill"><div class="int-dot" style="background:var(--text3)"></div>iHRIS (not connected)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Data exchange standards</div>
+    <div class="doc-field"><span class="doc-key">Messaging standard</span><span class="doc-val">HL7 FHIR R4</span></div>
+    <div class="doc-field"><span class="doc-key">Patient ID</span><span class="doc-val">National ID / UPI cross-referenced</span></div>
+    <div class="doc-field"><span class="doc-key">Referral document</span><span class="doc-val">MOH 46 (Referral &amp; Counter-Referral Form)</span></div>
+    <div class="doc-field"><span class="doc-key">SMS notifications</span><span class="doc-val">AfricasTalking gateway</span></div>
+    <div class="doc-field"><span class="doc-key">Sync frequency</span><span class="doc-val">Real-time (push on submission)</span></div>
+    <div class="doc-field"><span class="doc-key">Offline support</span><span class="doc-val">PWA — queued sync when online</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Referral level routing logic</div>
+    <div class="doc-field"><span class="doc-key">Suicide / self-harm</span><span class="doc-val">Direct to L4–5 + eCHIS alert</span></div>
+    <div class="doc-field"><span class="doc-key">Abuse / safeguarding</span><span class="doc-val">L3–4 + DCI / social services flag</span></div>
+    <div class="doc-field"><span class="doc-key">Anxiety / depression</span><span class="doc-val">L3 primary care first</span></div>
+    <div class="doc-field"><span class="doc-key">Substance use</span><span class="doc-val">L3–4 depending on severity</span></div>
+    <div class="doc-field"><span class="doc-key">Community follow-up</span><span class="doc-val">eCHIS CHW assigned automatically</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADMIN — Overview
+══════════════════════════════ -->
+<div id="s-a-overview" class="screen">
+  <div class="pg-title">Organisation overview</div>
+  <div class="pg-sub">All referrals across all counties and facilities — real-time</div>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="metric"><div class="metric-val" id="adm-total">0</div><div class="metric-lbl">Total referrals</div></div>
+    <div class="metric"><div class="metric-val" id="adm-active">0</div><div class="metric-lbl">Active / new</div></div>
+    <div class="metric"><div class="metric-val" id="adm-complete">0</div><div class="metric-lbl">Completed</div></div>
+    <div class="metric"><div class="metric-val" id="adm-critical" style="color:var(--red)">0</div><div class="metric-lbl">Critical / urgent</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:11px">
+    <div class="card"><div class="card-title">By county</div><div id="county-bdown"></div></div>
+    <div class="card"><div class="card-title">By concern category</div><div id="cat-bdown"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">By health system level</div>
+    <div id="level-bdown"></div>
+  </div>
+</div>
+
+<!-- ADMIN — All -->
+<div id="s-a-all" class="screen">
+  <div class="pg-title">All referrals</div>
+  <div class="pg-sub">Live tracker — all counties and facilities</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <select id="af-county" onchange="renderAdminAll()" style="width:auto;font-size:12px">
+      <option value="">All counties</option>
+      <option>Nairobi</option><option>Kisumu</option><option>Mombasa</option><option>Nakuru</option>
+    </select>
+    <select id="af-status" onchange="renderAdminAll()" style="width:auto;font-size:12px">
+      <option value="">All statuses</option>
+      <option>New</option><option>Active</option><option>Referred onward</option><option>Completed</option><option>Terminated</option>
+    </select>
+    <select id="af-level" onchange="renderAdminAll()" style="width:auto;font-size:12px">
+      <option value="">All levels</option>
+      <option>L1</option><option>L2</option><option>L3</option><option>L4</option><option>L5</option><option>L6</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="overflow-x:auto"><div id="admin-table"></div></div>
+  </div>
+</div>
+
+<!-- ADMIN — Network -->
+<div id="s-a-network" class="screen">
+  <div class="pg-title">Health network</div>
+  <div class="pg-sub">Kenya public health system levels — connected facilities</div>
+  <div class="card"><div class="card-title">System levels</div><div id="network-list"></div></div>
+  <div class="card">
+    <div class="card-title">Standard referral document (MOH 46)</div>
+    <div class="doc-field"><span class="doc-key">Patient demographics</span><span class="doc-val">Name, DOB, sex, ID — included</span></div>
+    <div class="doc-field"><span class="doc-key">Facility from</span><span class="doc-val">School (originating)</span></div>
+    <div class="doc-field"><span class="doc-key">Facility to</span><span class="doc-val">Matched health facility</span></div>
+    <div class="doc-field"><span class="doc-key">Diagnosis / impression</span><span class="doc-val">Category + clinical notes</span></div>
+    <div class="doc-field"><span class="doc-key">Treatment given</span><span class="doc-val">School support history</span></div>
+    <div class="doc-field"><span class="doc-key">Reason for referral</span><span class="doc-val">Teacher observation + urgency</span></div>
+    <div class="doc-field"><span class="doc-key">Referring officer</span><span class="doc-val">Teacher name + contact</span></div>
+    <div class="doc-field"><span class="doc-key">Consent</span><span class="doc-val">Recorded and transmitted</span></div>
+  </div>
+</div>
+
+<!-- ADMIN — Reports -->
+<div id="s-a-reports" class="screen">
+  <div class="pg-title">Reports</div>
+  <div class="pg-sub">Referral outcomes and programme performance</div>
+  <div class="card"><div class="empty">Reports module — connects to DHIS2 / KHIS2 for full analytics dashboard</div></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast" class="toast"></div>
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+/* ── DATA ── */
+const FACILITIES = {
+  Nairobi: [
+    { id:'N1', name:'Nairobi Crisis Centre', level:'L4', levelLabel:'Level 4 — County Hospital',
+      specialties:['Suicide risk / self-harm','Trauma / PTSD','Abuse (physical, sexual, emotional)'],
+      contact:'0700 100 200', emrSystem:'KenyaEMR', integrations:['eCHIS','KHIS2','KenyaEMR'] },
+    { id:'N2', name:'Nairobi Youth Counselling Hub', level:'L3', levelLabel:'Level 3 — Health Centre',
+      specialties:['Anxiety / depression','Family crisis','Eating disorder'],
+      contact:'0711 200 300', emrSystem:'OpenMRS', integrations:['eCHIS','KHIS2','OpenMRS'] },
+    { id:'N3', name:'Westlands Dispensary', level:'L2', levelLabel:'Level 2 — Dispensary',
+      specialties:['Substance use','Anxiety / depression'],
+      contact:'0722 300 400', emrSystem:'eCHIS', integrations:['eCHIS'] }
+  ],
+  Kisumu: [
+    { id:'K1', name:'Kisumu Family Support Centre', level:'L3', levelLabel:'Level 3 — Health Centre',
+      specialties:['Abuse (physical, sexual, emotional)','Family crisis','Trauma / PTSD'],
+      contact:'0733 400 500', emrSystem:'OpenMRS', integrations:['eCHIS','KHIS2','OpenMRS'] },
+    { id:'K2', name:'Kisumu Teen Mental Health Clinic', level:'L4', levelLabel:'Level 4 — County Hospital',
+      specialties:['Suicide risk / self-harm','Anxiety / depression','Eating disorder'],
+      contact:'0744 500 600', emrSystem:'KenyaEMR', integrations:['eCHIS','KHIS2','KenyaEMR'] }
+  ],
+  Mombasa: [
+    { id:'M1', name:'Mombasa Teen Health Clinic', level:'L3', levelLabel:'Level 3 — Health Centre',
+      specialties:['Anxiety / depression','Substance use','Eating disorder'],
+      contact:'0755 600 700', emrSystem:'OpenMRS', integrations:['eCHIS','OpenMRS'] },
+    { id:'M2', name:'Coast Crisis Response Unit', level:'L5', levelLabel:'Level 5 — County Referral Hospital',
+      specialties:['Suicide risk / self-harm','Abuse (physical, sexual, emotional)','Trauma / PTSD'],
+      contact:'0766 700 800', emrSystem:'KenyaEMR', integrations:['eCHIS','KHIS2','KenyaEMR','DHIS2'] }
+  ],
+  Nakuru: [
+    { id:'R1', name:'Nakuru Youth Wellness Centre', level:'L3', levelLabel:'Level 3 — Health Centre',
+      specialties:['Anxiety / depression','Family crisis','Substance use'],
+      contact:'0777 800 900', emrSystem:'OpenMRS', integrations:['eCHIS','KHIS2','OpenMRS'] },
+    { id:'R2', name:'Rift Valley Crisis Hub', level:'L4', levelLabel:'Level 4 — County Hospital',
+      specialties:['Suicide risk / self-harm','Trauma / PTSD','Abuse (physical, sexual, emotional)'],
+      contact:'0788 900 000', emrSystem:'KenyaEMR', integrations:['eCHIS','KHIS2','KenyaEMR'] }
+  ]
+};
+
+const FAC_FLAT = [
+  FACILITIES.Nairobi[0], FACILITIES.Nairobi[1],
+  FACILITIES.Kisumu[0],  FACILITIES.Mombasa[0]
+];
+
+const NETWORK = [
+  { level:'L1–2', name:'Community Health Unit / Dispensary',    system:'eCHIS',                  status:'connected' },
+  { level:'L3',   name:'Health Centre / Sub-county Hospital',   system:'OpenMRS + Primary Care', status:'connected' },
+  { level:'L4',   name:'County Hospital',                       system:'KenyaEMR + KHIS2',       status:'connected' },
+  { level:'L5',   name:'County Referral Hospital',              system:'KenyaEMR + DHIS2',       status:'connected' },
+  { level:'L6',   name:'National Referral Hospital (KNH/Mathare)', system:'iHRIS',              status:'pending'   }
+];
+
+let selectedFacilityId = null;
+
+let referrals = [
+  {
+    id:'REF-001', student:'Brian M.', studentFull:'Brian Mwangi', surname:'Mwangi',
+    age:15, dob:'2009-06-10', sex:'Male',
+    school:'Kisumu Boys High School', county:'Kisumu', subcounty:'Kisumu Central', className:'Form 3A',
+    teacher:'Ms. Akinyi Otieno', teacherContact:'0712345678', parentContact:'Joseph Mwangi — 0723456789',
+    category:'Suicide risk / self-harm', urgency:'Critical — same day', level:'L4',
+    desc:'Student expressed intent during a class journaling exercise. Disclosed thoughts of self-harm. Has been withdrawn for two weeks.',
+    duration:'1–2 weeks', prevSupport:'Brief check-in with class teacher last week; no formal support.',
+    consent:'Yes — parent/guardian only (student is minor)',
+    facilityId:'K2', facilityName:'Kisumu Teen Mental Health Clinic',
+    status:'Active', date:'2025-04-10',
+    timeline:[
+      {date:'2025-04-10',event:'Referral submitted by Ms. Akinyi Otieno',type:'submit'},
+      {date:'2025-04-10',event:'Facility notified — Kisumu Teen Mental Health Clinic',type:'notify'},
+      {date:'2025-04-10',event:'eCHIS alert sent to Kisumu Central CHW',type:'echis'},
+      {date:'2025-04-11',event:'Facility accepted — counsellor assigned',type:'active'}
+    ],
+    notes:'Counsellor assigned. First session scheduled for 12 April.', emrSynced:true
+  },
+  {
+    id:'REF-002', student:'Fatuma A.', studentFull:'Fatuma Ahmed', surname:'Ahmed',
+    age:13, dob:'2011-09-22', sex:'Female',
+    school:'Mombasa Girls Academy', county:'Mombasa', subcounty:'Mvita', className:'Form 1C',
+    teacher:'Mr. Hassan Ali', teacherContact:'0733456789', parentContact:'Amina Ahmed — 0744567890',
+    category:'Abuse (physical, sexual, emotional)', urgency:'High — within 48 hours', level:'L5',
+    desc:'Suspected physical abuse — bruising observed on arms. Student has become very withdrawn; flinching observed around male staff.',
+    duration:'More than a month', prevSupport:'None previously reported.',
+    consent:'No — emergency safeguarding situation',
+    facilityId:'M2', facilityName:'Coast Crisis Response Unit',
+    status:'New', date:'2025-04-11',
+    timeline:[
+      {date:'2025-04-11',event:'Referral submitted by Mr. Hassan Ali',type:'submit'},
+      {date:'2025-04-11',event:'Facility notified — Coast Crisis Response Unit',type:'notify'},
+      {date:'2025-04-11',event:'eCHIS safeguarding alert issued',type:'echis'}
+    ],
+    notes:'', emrSynced:true
+  },
+  {
+    id:'REF-003', student:'Kevin O.', studentFull:'Kevin Odhiambo', surname:'Odhiambo',
+    age:16, dob:'2008-03-14', sex:'Male',
+    school:'Westlands Secondary School', county:'Nairobi', subcounty:'Westlands', className:'Form 4B',
+    teacher:'Ms. Wanjiku Kamau', teacherContact:'0700123456', parentContact:'Grace Kamau — 0711234567',
+    category:'Anxiety / depression', urgency:'Medium — within 1 week', level:'L3',
+    desc:'Persistent withdrawal from peers, declining academic performance, student self-reported panic attacks during sports.',
+    duration:'More than a month', prevSupport:'School counsellor met twice in March.',
+    consent:'Yes — student and parent/guardian consent given',
+    facilityId:'N2', facilityName:'Nairobi Youth Counselling Hub',
+    status:'Completed', date:'2025-03-28',
+    timeline:[
+      {date:'2025-03-28',event:'Referral submitted by Ms. Wanjiku Kamau',type:'submit'},
+      {date:'2025-03-28',event:'Facility notified — Nairobi Youth Counselling Hub',type:'notify'},
+      {date:'2025-03-30',event:'Initial assessment completed at L3',type:'active'},
+      {date:'2025-04-08',event:'5-session programme completed',type:'complete'}
+    ],
+    notes:'Case closed — student discharged with home support plan.', emrSynced:true
+  },
+  {
+    id:'REF-004', student:'Grace W.', studentFull:'Grace Wambui', surname:'Wambui',
+    age:14, dob:'2010-11-05', sex:'Female',
+    school:'Nakuru Girls School', county:'Nakuru', subcounty:'Nakuru East', className:'Form 2A',
+    teacher:'Mr. Mwangi Njoroge', teacherContact:'0755123456', parentContact:'No stable contact',
+    category:'Family crisis', urgency:'High — within 48 hours', level:'L3',
+    desc:'Parents separating; student reports having no stable home this week. Emotional distress clearly visible.',
+    duration:'Past few days', prevSupport:'None.',
+    consent:'Yes — student and parent/guardian consent given',
+    facilityId:'R1', facilityName:'Nakuru Youth Wellness Centre',
+    status:'Referred onward', date:'2025-04-09',
+    timeline:[
+      {date:'2025-04-09',event:'Referral submitted by Mr. Mwangi Njoroge',type:'submit'},
+      {date:'2025-04-09',event:'Facility notified — Nakuru Youth Wellness Centre',type:'notify'},
+      {date:'2025-04-10',event:'Assessed at L3 — referred onward to Rift Valley Crisis Hub (L4)',type:'referred'}
+    ],
+    notes:'Requires housing + psychosocial support.', emrSynced:true
+  }
+];
+
+/* ── HELPERS ── */
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function calcAge(dob) {
+  if (!dob) return '—';
+  const b = new Date(dob), n = new Date();
+  let a = n.getFullYear() - b.getFullYear();
+  if (n.getMonth() < b.getMonth() || (n.getMonth()===b.getMonth() && n.getDate()<b.getDate())) a--;
+  return a;
+}
+
+function bClass(s) {
+  return s==='New'?'b-new':s==='Active'?'b-active':s==='Referred onward'?'b-referred':s==='Completed'?'b-complete':'b-terminated';
+}
+
+function tlColor(t) {
+  return t==='submit'?'#378add':t==='notify'?'#ef9f27':t==='echis'?'#1d9e75':
+         t==='active'||t==='complete'?'#639922':t==='referred'?'#534ab7':'#e24b4a';
+}
+
+function urgStyle(u) {
+  return u&&u.startsWith('Critical')?'color:var(--red);font-weight:600':
+         u&&u.startsWith('High')?'color:var(--amber);font-weight:600':'';
+}
+
+function autoLevel(cat, urg) {
+  if (cat==='Suicide risk / self-harm' || cat==='Abuse (physical, sexual, emotional)') return 'L4';
+  if (urg==='Critical — same day') return 'L4';
+  if (urg==='High — within 48 hours') return 'L3';
+  return 'L3';
+}
+
+/* ── PORTAL SWITCHING ── */
+function demoLogin(role) {
+  const cfg = {
+    teacher:  { sub:'Davis Marvin — 26P2_Hub_07', nav:'nav-teacher', first:'t-new' },
+    facility: { sub:'Health Facility Portal',     nav:'nav-facility', first:'f-queue' },
+    admin:    { sub:'Shamiri Institute — Admin',  nav:'nav-admin',    first:'a-overview' }
+  };
+  const c = cfg[role];
+  document.getElementById('sb-sub').textContent = c.sub;
+  ['nav-teacher','nav-facility','nav-admin'].forEach(n =>
+    document.getElementById(n).style.display = 'none');
+  document.getElementById(c.nav).style.display = 'block';
+  goToScreen(c.first);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const firstNav = document.querySelector('#' + c.nav + ' .nav-item');
+  if (firstNav) firstNav.classList.add('active');
+  if (role === 'teacher') {
+    document.getElementById('t-form-view').style.display = 'block';
+    document.getElementById('t-confirm-view').style.display = 'none';
+  }
+  if (role === 'facility') renderFacility();
+  if (role === 'admin') { renderAdmin(); renderAdminAll(); renderNetwork(); }
+  updateBadge();
+}
+
+/* ── NAVIGATION ── */
+function goTo(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  goToScreen(page);
+  if (page === 't-history')   renderTeacherHistory();
+  if (page === 't-track')     renderTrack();
+  if (['f-queue','f-active','f-emr'].includes(page)) renderFacility();
+  if (page === 'a-overview')  renderAdmin();
+  if (page === 'a-all')       renderAdminAll();
+  if (page === 'a-network')   renderNetwork();
+}
+
+function goToScreen(page) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('s-' + page);
+  if (el) el.classList.add('active');
+}
+
+/* ── FACILITY MATCHING ── */
+function matchFacility() {
+  const county   = document.getElementById('t-county').value;
+  const cat      = document.getElementById('t-category').value;
+  const card     = document.getElementById('facility-match-card');
+  const list     = document.getElementById('facility-list');
+  if (!county || !cat) { card.style.display = 'none'; return; }
+  const facs = (FACILITIES[county] || []).filter(f => f.specialties.includes(cat));
+  if (!facs.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  selectedFacilityId = null;
+  list.innerHTML = facs.map(f => `
+    <div id="fo-${f.id}" class="fac-opt" onclick="selectFac('${f.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px">
+        <div>
+          <span style="font-weight:600;font-size:12px">${f.name}</span>
+          <span class="b-level" style="margin-left:7px">${f.levelLabel}</span>
+        </div>
+        <span style="font-size:11px;color:var(--text2)">${f.contact}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:5px">${f.specialties.join(' · ')}</div>
+      <div style="display:flex;gap:3px;flex-wrap:wrap">
+        ${f.integrations.map(i => `<span style="font-size:9px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--green-bg);color:var(--green)">${i}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function selectFac(id) {
+  selectedFacilityId = id;
+  document.querySelectorAll('[id^="fo-"]').forEach(el =>
+    el.classList.toggle('sel', el.id === 'fo-' + id));
+}
+
+/* ── SUBMIT REFERRAL ── */
+function submitReferral() {
+  const name     = document.getElementById('t-name').value.trim();
+  const surname  = document.getElementById('t-surname').value.trim();
+  const dob      = document.getElementById('t-dob').value;
+  const sex      = document.getElementById('t-sex').value;
+  const school   = document.getElementById('t-school').value.trim();
+  const county   = document.getElementById('t-county').value;
+  const teacher  = document.getElementById('t-teacher').value.trim();
+  const cat      = document.getElementById('t-category').value;
+  const urgency  = document.getElementById('t-urgency').value;
+  const desc     = document.getElementById('t-desc').value.trim();
+  const consent  = document.getElementById('t-consent').value;
+  const className = document.getElementById('t-class').value.trim();
+  const subcounty = document.getElementById('t-subcounty').value.trim();
+  const contact  = document.getElementById('t-contact').value.trim();
+  const parent   = document.getElementById('t-parent').value.trim();
+  const duration = document.getElementById('t-duration').value;
+  const prev     = document.getElementById('t-prev').value.trim();
+
+  if (!name || !surname || !dob || !sex || !school || !county || !teacher || !cat || !urgency || !desc || !consent) {
+    showToast('Please complete all required fields (*)','warn'); return;
+  }
+  if (!selectedFacilityId) {
+    showToast('Please select a facility in Section C','warn'); return;
+  }
+
+  const fac   = Object.values(FACILITIES).flat().find(f => f.id === selectedFacilityId);
+  const level = autoLevel(cat, urgency);
+  const id    = 'REF-' + String(referrals.length + 1).padStart(3, '0');
+  const td    = today();
+
+  const ref = {
+    id, student: name + ' ' + surname.charAt(0) + '.',
+    studentFull: name + ' ' + surname, surname,
+    age: calcAge(dob), dob, sex, school, county, subcounty, className,
+    teacher, teacherContact: contact, parentContact: parent,
+    category: cat, urgency, level, desc, duration, prevSupport: prev, consent,
+    facilityId: selectedFacilityId, facilityName: fac.name,
+    status: 'New', date: td,
+    timeline: [
+      { date: td, event: 'Referral submitted by ' + teacher, type: 'submit' },
+      { date: td, event: 'Facility notified — ' + fac.name, type: 'notify' },
+      { date: td, event: 'Data synced to ' + fac.emrSystem + ' EMR', type: 'echis' }
+    ],
+    notes: '', emrSynced: true
+  };
+
+  if (['L1','L2'].includes(level) || cat === 'Anxiety / depression' || cat === 'Family crisis') {
+    ref.timeline.push({ date: td, event: 'eCHIS CHW alert sent — community follow-up assigned', type: 'echis' });
+  }
+
+  referrals.unshift(ref);
+
+  document.getElementById('confirm-head').textContent    = name + ' ' + surname + ' → ' + fac.name;
+  document.getElementById('confirm-ref-id').textContent  = id + ' · ' + td;
+  document.getElementById('confirm-detail').textContent  = cat + ' · ' + urgency + ' · ' + fac.levelLabel + ' · ' + county + ' County';
+  document.getElementById('confirm-level').textContent   = fac.levelLabel;
+  document.getElementById('confirm-sync').textContent    = fac.integrations.join(' + ');
+
+  document.getElementById('t-form-view').style.display    = 'none';
+  document.getElementById('t-confirm-view').style.display = 'block';
+  showToast('Referral submitted — facility &amp; systems notified', 'success');
+  updateBadge();
+}
+
+function newReferral() {
+  clearForm();
+  document.getElementById('t-form-view').style.display    = 'block';
+  document.getElementById('t-confirm-view').style.display = 'none';
+}
+
+function clearForm() {
+  ['t-name','t-surname','t-dob','t-school','t-class','t-subcounty','t-teacher','t-contact','t-parent','t-desc','t-prev']
+    .forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  ['t-sex','t-county','t-category','t-urgency','t-duration','t-consent']
+    .forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  document.getElementById('facility-match-card').style.display = 'none';
+  selectedFacilityId = null;
+}
+
+/* ── TEACHER HISTORY / TRACK ── */
+function renderTeacherHistory() {
+  const el = document.getElementById('t-history-list');
+  el.innerHTML = referrals.length
+    ? referrals.map(r => simpleRefCard(r)).join('')
+    : '<div class="empty">No referrals submitted yet</div>';
+}
+
+function renderTrack() {
+  const q  = (document.getElementById('track-search')?.value || '').toLowerCase();
+  const el = document.getElementById('track-results');
+  const f  = referrals.filter(r =>
+    r.studentFull.toLowerCase().includes(q) || r.id.toLowerCase().includes(q));
+  el.innerHTML = f.length
+    ? f.map(r => simpleRefCard(r)).join('')
+    : '<div class="empty">No results found</div>';
+}
+
+function simpleRefCard(r) {
+  return `<div class="ref-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+          <span style="font-weight:600;font-size:12px;color:var(--blue)">${r.id}</span>
+          <span style="font-size:12px;color:var(--text2)">${r.studentFull} · ${r.school}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2)">${r.category} · ${r.facilityName} · <span class="b-level">${r.level}</span></div>
+      </div>
+      <span class="badge ${bClass(r.status)}">${r.status}</span>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:5px">${r.date}</div>
+  </div>`;
+}
+
+/* ── FACILITY ── */
+function renderFacility() {
+  const idx = parseInt(document.getElementById('fac-selector')?.value || '0');
+  const f   = FAC_FLAT[idx];
+  document.getElementById('fac-pg-title').textContent = f.name;
+  document.getElementById('fac-pg-sub').textContent   = f.levelLabel;
+
+  const myRefs = referrals.filter(r => r.facilityId === f.id);
+  document.getElementById('fac-new').textContent    = myRefs.filter(r => r.status === 'New').length;
+  document.getElementById('fac-active').textContent = myRefs.filter(r => r.status === 'Active').length;
+  document.getElementById('fac-closed').textContent = myRefs.filter(r => ['Completed','Terminated'].includes(r.status)).length;
+  updateBadge();
+
+  const screen = document.querySelector('.screen.active')?.id;
+
+  if (screen === 's-f-queue' || !screen) {
+    const el = document.getElementById('facility-referrals');
+    const q  = myRefs.filter(r => r.status === 'New');
+    el.innerHTML = q.length ? q.map(r => facilityRefCard(r, f)).join('') : '<div class="empty">No new referrals in queue</div>';
+  }
+  if (screen === 's-f-active') {
+    const el = document.getElementById('fac-active-list');
+    const a  = myRefs.filter(r => r.status === 'Active' || r.status === 'Referred onward');
+    el.innerHTML = a.length ? a.map(r => facilityRefCard(r, f)).join('') : '<div class="empty">No active cases</div>';
+  }
+  if (screen === 's-f-emr') {
+    const el = document.getElementById('emr-list');
+    el.innerHTML = myRefs.length ? myRefs.map(r => `
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div>
+            <div style="font-weight:600;font-size:14px">${r.studentFull}</div>
+            <div style="font-size:11px;color:var(--text2)">${r.school} · DOB: ${r.dob} · ${r.sex}</div>
+          </div>
+          <span class="badge ${bClass(r.status)}">${r.status}</span>
+        </div>
+        <div class="doc-field"><span class="doc-key">Referral ID</span><span class="doc-val" style="font-family:monospace">${r.id}</span></div>
+        <div class="doc-field"><span class="doc-key">Diagnosis / concern</span><span class="doc-val">${r.category}</span></div>
+        <div class="doc-field"><span class="doc-key">Referred by</span><span class="doc-val">${r.teacher}</span></div>
+        <div class="doc-field"><span class="doc-key">Facility level</span><span class="doc-val">${r.level}</span></div>
+        <div class="doc-field"><span class="doc-key">EMR synced</span><span class="doc-val" style="color:var(--green)">Yes — FHIR R4</span></div>
+      </div>`).join('')
+      : '<div class="empty">No patient records</div>';
+  }
+}
+
+function changeFacility() { renderFacility(); }
+
+function facilityRefCard(r, f) {
+  return `
+  <div class="ref-card" id="rcard-${r.id}" onclick="toggleRef('${r.id}')">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+          <span style="font-weight:600;font-size:12px;color:var(--blue)">${r.id}</span>
+          <span style="font-size:12px;color:var(--text2)">${r.studentFull} · ${r.school}</span>
+          ${r.emrSynced ? '<span style="font-size:9px;font-weight:600;padding:1px 6px;border-radius:99px;background:var(--green-bg);color:var(--green)">EMR ✓</span>' : ''}
+        </div>
+        <div style="font-size:11px;color:var(--text2)">${r.category} · <span style="${urgStyle(r.urgency)}">${r.urgency}</span> · <span class="b-level">${r.level}</span></div>
+      </div>
+      <span class="badge ${bClass(r.status)}">${r.status}</span>
+    </div>
+
+    <div id="rdetail-${r.id}" style="display:none;margin-top:12px">
+      <div class="sep"></div>
+      <div style="font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">Student clinical record</div>
+
+      <div class="doc-field"><span class="doc-key">Full name</span><span class="doc-val">${r.studentFull}</span></div>
+      <div class="doc-field"><span class="doc-key">Date of birth / age</span><span class="doc-val">${r.dob} (age ${r.age})</span></div>
+      <div class="doc-field"><span class="doc-key">Sex</span><span class="doc-val">${r.sex}</span></div>
+      <div class="doc-field"><span class="doc-key">School / class</span><span class="doc-val">${r.school} · ${r.className || '—'}</span></div>
+      <div class="doc-field"><span class="doc-key">Sub-county</span><span class="doc-val">${r.subcounty || '—'}</span></div>
+      <div class="doc-field"><span class="doc-key">Referring teacher</span><span class="doc-val">${r.teacher} · ${r.teacherContact || '—'}</span></div>
+      <div class="doc-field"><span class="doc-key">Parent / guardian</span><span class="doc-val">${r.parentContact || '—'}</span></div>
+
+      <div class="sep"></div>
+      <div style="font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">Reason for referral</div>
+
+      <div class="doc-field"><span class="doc-key">Category</span><span class="doc-val">${r.category}</span></div>
+      <div class="doc-field"><span class="doc-key">Urgency</span><span class="doc-val" style="${urgStyle(r.urgency)}">${r.urgency}</span></div>
+      <div class="doc-field"><span class="doc-key">Duration</span><span class="doc-val">${r.duration || '—'}</span></div>
+      <div style="font-size:12px;background:var(--surface2);padding:10px 12px;border-radius:var(--r);margin:8px 0;color:var(--text2);line-height:1.6">${r.desc}</div>
+      <div class="doc-field"><span class="doc-key">Previous support</span><span class="doc-val">${r.prevSupport || 'None'}</span></div>
+      <div class="doc-field"><span class="doc-key">Consent</span><span class="doc-val">${r.consent || '—'}</span></div>
+
+      <div class="sep"></div>
+      <div style="font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Timeline</div>
+      ${r.timeline.map(t => `
+        <div class="tl">
+          <div class="tl-dot" style="background:${tlColor(t.type)}"></div>
+          <div>
+            <div style="font-size:12px">${t.event}</div>
+            <div style="font-size:10px;color:var(--text3)">${t.date}</div>
+          </div>
+        </div>`).join('')}
+      ${r.notes ? `<div style="font-size:12px;background:var(--surface2);padding:9px 11px;border-radius:var(--r);margin-top:8px;color:var(--text2);line-height:1.5">${r.notes}</div>` : ''}
+
+      ${(r.status !== 'Completed' && r.status !== 'Terminated') ? `
+      <div class="sep"></div>
+      <div style="font-size:11px;font-weight:600;margin-bottom:7px">Update case</div>
+      <div class="inline-actions">
+        ${r.status === 'New' ? `<button class="btn-green" onclick="updStatus('${r.id}','Active',event)">Accept case</button>` : ''}
+        <button class="btn-amber" onclick="openRefer('${r.id}',event)">Refer onward</button>
+        <button class="btn-green" onclick="updStatus('${r.id}','Completed',event)">Mark completed</button>
+        <button class="btn-red" onclick="updStatus('${r.id}','Terminated',event)">Terminate</button>
+      </div>
+      <div id="refer-panel-${r.id}" class="refer-panel" style="display:none">
+        <div class="lbl" style="margin-bottom:6px">Refer to another facility in ${r.county} County</div>
+        <select id="refer-target-${r.id}" style="margin-bottom:8px">
+          ${(FACILITIES[r.county] || []).filter(ff => ff.id !== r.facilityId)
+            .map(ff => `<option value="${ff.id}">${ff.name} (${ff.levelLabel})</option>`).join('')}
+        </select>
+        <input id="refer-note-${r.id}" placeholder="Reason for onward referral..." style="margin-bottom:8px"/>
+        <button class="btn-primary" onclick="confirmRefer('${r.id}',event)">Confirm onward referral</button>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function toggleRef(id) {
+  const d = document.getElementById('rdetail-' + id);
+  const c = document.getElementById('rcard-' + id);
+  const open = d.style.display !== 'none';
+  d.style.display = open ? 'none' : 'block';
+  c.classList.toggle('open', !open);
+}
+
+function openRefer(id, e) {
+  e.stopPropagation();
+  const p = document.getElementById('refer-panel-' + id);
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function updStatus(id, status, e) {
+  e.stopPropagation();
+  const ref = referrals.find(r => r.id === id);
+  if (!ref) return;
+  ref.status = status;
+  ref.timeline.push({
+    date: today(),
+    event: 'Status updated to: ' + status,
+    type: status === 'Completed' ? 'complete' : status === 'Terminated' ? 'terminate' : 'active'
+  });
+  showToast('Case status updated: ' + status, 'success');
+  renderFacility(); renderAdmin(); updateBadge();
+}
+
+function confirmRefer(id, e) {
+  e.stopPropagation();
+  const ref    = referrals.find(r => r.id === id);
+  const tid    = document.getElementById('refer-target-' + id).value;
+  const note   = document.getElementById('refer-note-' + id).value || 'No reason given';
+  const fac    = Object.values(FACILITIES).flat().find(f => f.id === tid);
+  if (!fac) return;
+  ref.status = 'Referred onward';
+  ref.timeline.push({ date: today(), event: 'Referred onward to ' + fac.name + ' (' + fac.levelLabel + ') — ' + note, type: 'referred' });
+  ref.notes = 'Onward: ' + fac.name + '. ' + note;
+  showToast('Onward referral sent to ' + fac.name, 'success');
+  renderFacility(); renderAdmin(); updateBadge();
+}
+
+/* ── ADMIN ── */
+function renderAdmin() {
+  document.getElementById('adm-total').textContent    = referrals.length;
+  document.getElementById('adm-active').textContent   = referrals.filter(r => ['Active','New'].includes(r.status)).length;
+  document.getElementById('adm-complete').textContent = referrals.filter(r => r.status === 'Completed').length;
+  document.getElementById('adm-critical').textContent = referrals.filter(r => r.urgency && r.urgency.startsWith('Critical')).length;
+
+  const counties = ['Nairobi','Kisumu','Mombasa','Nakuru'];
+  document.getElementById('county-bdown').innerHTML = counties.map(c => {
+    const n   = referrals.filter(r => r.county === c).length;
+    const pct = referrals.length ? Math.round(n / referrals.length * 100) : 0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${c}</span><span style="font-weight:600">${n}</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const cats = ['Suicide risk / self-harm','Abuse (physical, sexual, emotional)','Anxiety / depression','Trauma / PTSD','Substance use','Family crisis','Eating disorder'];
+  document.getElementById('cat-bdown').innerHTML = cats.map(c => {
+    const n = referrals.filter(r => r.category === c).length;
+    if (!n) return '';
+    return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:12px">
+      <span style="color:var(--text2)">${c}</span>
+      <span style="font-weight:600;background:var(--surface2);padding:2px 9px;border-radius:99px;font-size:10px">${n}</span>
+    </div>`;
+  }).join('');
+
+  const levels = ['L1','L2','L3','L4','L5','L6'];
+  document.getElementById('level-bdown').innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap">` +
+    levels.map(lv => {
+      const n = referrals.filter(r => r.level === lv).length;
+      return `<div style="flex:1;min-width:70px;text-align:center;padding:10px 8px;background:var(--surface2);border-radius:var(--r);border:0.5px solid var(--border)">
+        <div style="font-size:10px;color:var(--text3);font-weight:600">${lv}</div>
+        <div style="font-size:22px;font-weight:600;letter-spacing:-0.02em">${n}</div>
+      </div>`;
+    }).join('') + '</div>';
+}
+
+function renderAdminAll() {
+  const cF = document.getElementById('af-county')?.value;
+  const sF = document.getElementById('af-status')?.value;
+  const lF = document.getElementById('af-level')?.value;
+  let f = referrals;
+  if (cF) f = f.filter(r => r.county === cF);
+  if (sF) f = f.filter(r => r.status === sF);
+  if (lF) f = f.filter(r => r.level === lF);
+  const el = document.getElementById('admin-table');
+  if (!f.length) { el.innerHTML = '<div class="empty" style="padding:24px">No referrals match filters</div>'; return; }
+  el.innerHTML = `<table class="adm-table">
+    <colgroup>
+      <col style="width:78px"><col style="width:115px"><col style="width:68px"><col style="width:48px">
+      <col style="width:155px"><col style="width:130px"><col style="width:95px"><col style="width:72px">
+    </colgroup>
+    <thead><tr>${['ID','Student','County','Level','Category','Facility','Status','Date'].map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${f.map(r => `
+      <tr onclick="adminToggle('${r.id}')">
+        <td style="font-weight:600;color:var(--blue)">${r.id}</td>
+        <td>${r.student}</td>
+        <td>${r.county}</td>
+        <td><span class="b-level">${r.level}</span></td>
+        <td style="color:var(--text2)">${r.category}</td>
+        <td style="color:var(--text2)">${r.facilityName}</td>
+        <td><span class="badge ${bClass(r.status)}">${r.status}</span></td>
+        <td style="color:var(--text3)">${r.date}</td>
+      </tr>
+      <tr id="adm-row-${r.id}" style="display:none">
+        <td colspan="8" style="padding:0 12px 12px;background:var(--surface2)">
+          <div style="padding:12px;border-radius:var(--r)">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:8px;line-height:1.6">${r.desc}</div>
+            ${r.timeline.map(t => `
+              <div class="tl">
+                <div class="tl-dot" style="background:${tlColor(t.type)}"></div>
+                <div>
+                  <div style="font-size:12px">${t.event}</div>
+                  <div style="font-size:10px;color:var(--text3)">${t.date}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function adminToggle(id) {
+  const row = document.getElementById('adm-row-' + id);
+  row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+
+function renderNetwork() {
+  document.getElementById('network-list').innerHTML = NETWORK.map(n => `
+    <div class="doc-field">
+      <div>
+        <span class="b-level" style="margin-right:7px">${n.level}</span>
+        <span style="font-size:13px;font-weight:500">${n.name}</span>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${n.system}</div>
+      </div>
+      <span class="int-pill ${n.status === 'connected' ? 'connected' : 'pending'}">
+        <div class="int-dot" style="background:${n.status === 'connected' ? 'var(--green-mid)' : 'var(--amber-mid)'}"></div>
+        ${n.status === 'connected' ? 'Connected' : 'Pending'}
+      </span>
+    </div>`).join('');
+}
+
+/* ── BADGE + TOAST ── */
+function updateBadge() {
+  const b = document.getElementById('sb-badge');
+  if (b) {
+    const idx = parseInt(document.getElementById('fac-selector')?.value || '0');
+    const f   = FAC_FLAT[idx];
+    b.textContent = referrals.filter(r => r.facilityId === f.id && r.status === 'New').length;
+  }
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  const m = {
+    warn:    { bg:'#faeeda', color:'#854f0b', border:'#fac775' },
+    success: { bg:'#eaf3de', color:'#3b6d11', border:'#c0dd97' },
+    info:    { bg:'#e6f1fb', color:'#185fa5', border:'#b5d4f4' }
+  };
+  const s = m[type] || m.info;
+  t.innerHTML = msg;
+  Object.assign(t.style, { background: s.bg, color: s.color, borderColor: s.border });
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  const dob = document.getElementById('t-dob');
+  if (dob) dob.max = new Date().toISOString().split('T')[0];
+  demoLogin('teacher');
+});
+</script>
+</body>
+</html>
